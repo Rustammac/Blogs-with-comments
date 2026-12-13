@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Учебный блог с постами и комментариями">
+  <meta name="color-scheme" content="light dark">
+  <title>Учебный блог</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Cpath d='M9 9h14M9 16h14M9 23h9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="#/">Учебный блог</a>
+      <button id="new-post-btn" class="btn btn--primary" type="button">
+        <span aria-hidden="true">+</span> Новый пост
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <!-- Лента постов -->
+    <section id="list-view" class="view" aria-labelledby="list-title">
+      <div class="view__head">
+        <h1 id="list-title">Посты</h1>
+        <div class="toolbar">
+          <label for="sort-select">Сортировка</label>
+          <select id="sort-select" class="input input--compact">
+            <option value="new">Сначала новые</option>
+            <option value="old">Сначала старые</option>
+          </select>
+        </div>
+      </div>
+      <p id="list-status" class="status" role="status" aria-live="polite"></p>
+      <div id="post-list" class="post-list" aria-busy="false"></div>
+      <nav id="pagination" class="pagination" aria-label="Страницы ленты"></nav>
+    </section>
+
+    <!-- Страница одного поста: содержимое заполняет js/main.js -->
+    <section id="post-view" class="view" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Лабораторная работа №8 · вариант 7 · Node.js, Express, SQLite</div>
+  </footer>
+
+  <!-- Модальное окно: создание и редактирование поста -->
+  <dialog id="post-dialog" class="modal" aria-labelledby="post-dialog-title">
+    <form id="post-form" class="form" novalidate>
+      <h2 id="post-dialog-title" class="modal__title">Новый пост</h2>
+
+      <div class="field">
+        <label for="post-title">Заголовок <span class="req" aria-hidden="true">*</span></label>
+        <input id="post-title" name="title" class="input" type="text" required autocomplete="off"
+               aria-describedby="post-title-error">
+        <p id="post-title-error" class="field__error" data-error-for="title"></p>
+      </div>
+
+      <div class="field">
+        <label for="post-content">Текст <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="post-content" name="content" class="input" rows="9" required
+                  aria-describedby="post-content-hint post-content-error"></textarea>
+        <p id="post-content-hint" class="field__hint">Пустая строка начинает новый абзац.</p>
+        <p id="post-content-error" class="field__error" data-error-for="content"></p>
+      </div>
+
+      <div class="field">
+        <label for="post-date">Дата публикации</label>
+        <input id="post-date" name="published_at" class="input" type="datetime-local"
+               aria-describedby="post-date-hint post-date-error">
+        <p id="post-date-hint" class="field__hint">Если не указать, при создании будет текущее время.</p>
+        <p id="post-date-error" class="field__error" data-error-for="published_at"></p>
+      </div>
+
+      <p class="form__error" role="alert" data-form-error></p>
+
+      <div class="modal__actions">
+        <button class="btn" type="button" data-close>Отмена</button>
+        <button class="btn btn--primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Модальное окно: новый комментарий -->
+  <dialog id="comment-dialog" class="modal" aria-labelledby="comment-dialog-title">
+    <form id="comment-form" class="form" novalidate>
+      <h2 id="comment-dialog-title" class="modal__title">Комментарий</h2>
+      <p class="modal__subtitle" id="comment-post-title"></p>
+
+      <div class="field">
+        <label for="comment-author">Ваше имя <span class="req" aria-hidden="true">*</span></label>
+        <input id="comment-author" name="author" class="input" type="text" required autocomplete="nickname"
+               aria-describedby="comment-author-error">
+        <p id="comment-author-error" class="field__error" data-error-for="author"></p>
+      </div>
+
+      <div class="field">
+        <label for="comment-text">Комментарий <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="comment-text" name="text" class="input" rows="5" required
+                  aria-describedby="comment-text-counter comment-text-error"></textarea>
+        <p id="comment-text-counter" class="field__hint" aria-live="polite"></p>
+        <p id="comment-text-error" class="field__error" data-error-for="text"></p>
+      </div>
+
+      <p class="form__error" role="alert" data-form-error></p>
+
+      <div class="modal__actions">
+        <button class="btn" type="button" data-close>Отмена</button>
+        <button class="btn btn--primary" type="submit">Отправить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Модальное окно: подтверждение удаления -->
+  <dialog id="confirm-dialog" class="modal modal--small" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog" class="form">
+      <h2 id="confirm-title" class="modal__title">Удалить?</h2>
+      <p id="confirm-message"></p>
+      <div class="modal__actions">
+        <button class="btn" value="cancel" autofocus>Отмена</button>
+        <button class="btn btn--danger" value="confirm">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Всплывающие уведомления -->
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
